@@ -2,6 +2,15 @@
 
 ![Creator Content Forge preview](docs/preview.svg)
 
+## Muse-exclusive space
+
+Creator Content Forge was born as a Muse space, and the full experience —
+AI generation of titles, content, images, GIFs, video, and carousel slides —
+is exclusive to Muse. This public starter is only the planning core: folders,
+drafting, automatic Draft/Ready status, search, copy, preview, and download.
+It intentionally has no API-key fields and no local AI generation, so users
+never paste provider keys into a browser page.
+
 Creator Content Forge is a clean, local-first workspace for planning LinkedIn and Instagram posts.
 
 It was born as a Muse space, built from real daily use: grouping post ideas by platform, drafting content before the title exists, tracking Draft versus Ready, and copying the final text when it is time to publish. This repository is the clean open-source version of that space, published for other developers to use, study, fork, and improve. The goal is a public repository the dev community can actually use.
