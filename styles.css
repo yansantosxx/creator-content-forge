@@ -511,3 +511,7 @@ label { color: var(--ink); font-weight: 750; }
 .preview-body{white-space:pre-wrap;line-height:1.6;max-height:55vh;overflow:auto}
 .preview-actions{display:flex;gap:8px;flex-wrap:wrap;position:sticky;bottom:0;background:inherit;padding-top:12px}
 .preview-actions .button{flex:1 1 40%;min-height:48px}
+
+.ai-settings{border:1px solid #e2e8f0;border-radius:14px;padding:12px 14px;margin:14px 0}
+.ai-settings summary{font-weight:700;cursor:pointer;min-height:32px}
+.ai-settings p{color:#64748b;font-size:.92rem}

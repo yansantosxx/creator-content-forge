@@ -2,6 +2,7 @@
 
 const STORAGE_KEY = "creator-content-forge.posts.v1";
 const PREFERENCES_KEY = "creator-content-forge.preferences.v1";
+const AI_SETTINGS_KEY = "creator-content-forge.ai.v1";
 
 const platformCopy = {
   linkedin: {
@@ -67,6 +68,12 @@ const elements = {
   closePreviewButton: document.querySelector("#closePreviewButton"),
   previewCopyButton: document.querySelector("#previewCopyButton"),
   previewDownloadButton: document.querySelector("#previewDownloadButton"),
+  aiBaseUrlInput: document.querySelector("#aiBaseUrlInput"),
+  aiModelInput: document.querySelector("#aiModelInput"),
+  aiKeyInput: document.querySelector("#aiKeyInput"),
+  generateTitleButton: document.querySelector("#generateTitleButton"),
+  generateContentButton: document.querySelector("#generateContentButton"),
+  aiStatus: document.querySelector("#aiStatus"),
   toast: document.querySelector("#toast")
 };
 
@@ -108,6 +115,61 @@ function isValidPost(post) {
 
 function savePosts() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+}
+
+function loadAiSettings() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(AI_SETTINGS_KEY) || "{}");
+    return {
+      baseUrl: typeof parsed.baseUrl === "string" ? parsed.baseUrl : "https://api.openai.com/v1",
+      model: typeof parsed.model === "string" ? parsed.model : "gpt-4o-mini",
+      apiKey: typeof parsed.apiKey === "string" ? parsed.apiKey : ""
+    };
+  } catch {
+    return { baseUrl: "https://api.openai.com/v1", model: "gpt-4o-mini", apiKey: "" };
+  }
+}
+
+function saveAiSettings() {
+  localStorage.setItem(AI_SETTINGS_KEY, JSON.stringify({
+    baseUrl: elements.aiBaseUrlInput.value.trim(),
+    model: elements.aiModelInput.value.trim(),
+    apiKey: elements.aiKeyInput.value.trim()
+  }));
+}
+
+async function generateWithAi(kind) {
+  saveAiSettings();
+  const { baseUrl, model, apiKey } = loadAiSettings();
+  if (!apiKey) {
+    elements.aiStatus.textContent = "Add your API key first. It stays in this browser.";
+    elements.aiKeyInput.focus();
+    return;
+  }
+  const platform = elements.platformInput.value === "instagram" ? "Instagram" : "LinkedIn";
+  const title = elements.titleInput.value.trim();
+  const content = elements.contentInput.value.trim();
+  const prompt = kind === "title"
+    ? `Suggest one clear ${platform} post title for this content. Reply with the title only.\n\n${content || title}`
+    : `Write a professional ${platform} post${title ? ` titled "${title}"` : ""}. Keep it concise, concrete, and ready to publish. Reply with the post text only.`;
+  elements.aiStatus.textContent = "Generating…";
+  try {
+    const response = await fetch(`${baseUrl.replace(/\/$/, "")}/chat/completions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+      body: JSON.stringify({ model, messages: [{ role: "user", content: prompt }] })
+    });
+    if (!response.ok) throw new Error(`Provider returned ${response.status}`);
+    const data = await response.json();
+    const text = data.choices?.[0]?.message?.content?.trim();
+    if (!text) throw new Error("Provider returned no text");
+    if (kind === "title") elements.titleInput.value = text.replace(/^["']|["']$/g, "");
+    else elements.contentInput.value = text;
+    updateEditorStatus();
+    elements.aiStatus.textContent = "Done. Review it before saving.";
+  } catch (error) {
+    elements.aiStatus.textContent = `Generation failed: ${error.message}. Check the key, model, and that the provider allows browser requests.`;
+  }
 }
 
 function savePreferences() {
@@ -415,6 +477,15 @@ elements.previewDownloadButton.addEventListener("click", () => {
   const post = posts.find((item) => item.id === previewPostId);
   if (post) downloadPost(post);
 });
+
+const aiSettings = loadAiSettings();
+elements.aiBaseUrlInput.value = aiSettings.baseUrl;
+elements.aiModelInput.value = aiSettings.model;
+elements.aiKeyInput.value = aiSettings.apiKey;
+[elements.aiBaseUrlInput, elements.aiModelInput, elements.aiKeyInput].forEach((input) =>
+  input.addEventListener("change", saveAiSettings));
+elements.generateTitleButton.addEventListener("click", () => generateWithAi("title"));
+elements.generateContentButton.addEventListener("click", () => generateWithAi("content"));
 
 elements.deletePostButton.addEventListener("click", () => {
   const post = posts.find((item) => item.id === editingPostId);
