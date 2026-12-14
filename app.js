@@ -73,6 +73,10 @@ const elements = {
   aiKeyInput: document.querySelector("#aiKeyInput"),
   generateTitleButton: document.querySelector("#generateTitleButton"),
   generateContentButton: document.querySelector("#generateContentButton"),
+  generateImageButton: document.querySelector("#generateImageButton"),
+  aiImageFigure: document.querySelector("#aiImageFigure"),
+  aiImage: document.querySelector("#aiImage"),
+  aiImageDownload: document.querySelector("#aiImageDownload"),
   aiStatus: document.querySelector("#aiStatus"),
   toast: document.querySelector("#toast")
 };
@@ -169,6 +173,44 @@ async function generateWithAi(kind) {
     elements.aiStatus.textContent = "Done. Review it before saving.";
   } catch (error) {
     elements.aiStatus.textContent = `Generation failed: ${error.message}. Check the key, model, and that the provider allows browser requests.`;
+  }
+}
+
+async function generateImageWithAi() {
+  saveAiSettings();
+  const { baseUrl, apiKey } = loadAiSettings();
+  if (!apiKey) {
+    elements.aiStatus.textContent = "Add your API key first. It stays in this browser.";
+    elements.aiKeyInput.focus();
+    return;
+  }
+  const subject = elements.titleInput.value.trim() || elements.contentInput.value.trim();
+  if (!subject) {
+    elements.aiStatus.textContent = "Write a title or content first, so the image has a subject.";
+    return;
+  }
+  elements.aiStatus.textContent = "Generating image…";
+  try {
+    const response = await fetch(`${baseUrl.replace(/\/$/, "")}/images/generations`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+      body: JSON.stringify({
+        model: "gpt-image-1",
+        prompt: `Organic, natural-looking social media image for a professional post about: ${subject}. Real workspace, natural light, no text, no logos.`,
+        size: "1024x1024"
+      })
+    });
+    if (!response.ok) throw new Error(`Provider returned ${response.status}`);
+    const data = await response.json();
+    const item = data.data?.[0];
+    const src = item?.b64_json ? `data:image/png;base64,${item.b64_json}` : item?.url;
+    if (!src) throw new Error("Provider returned no image");
+    elements.aiImage.src = src;
+    elements.aiImageDownload.href = src;
+    elements.aiImageFigure.hidden = false;
+    elements.aiStatus.textContent = "Image ready. Download it and attach it to your post.";
+  } catch (error) {
+    elements.aiStatus.textContent = `Image generation failed: ${error.message}. Image generation needs an OpenAI key and a provider that allows browser requests.`;
   }
 }
 
@@ -486,6 +528,7 @@ elements.aiKeyInput.value = aiSettings.apiKey;
   input.addEventListener("change", saveAiSettings));
 elements.generateTitleButton.addEventListener("click", () => generateWithAi("title"));
 elements.generateContentButton.addEventListener("click", () => generateWithAi("content"));
+elements.generateImageButton.addEventListener("click", generateImageWithAi);
 
 elements.deletePostButton.addEventListener("click", () => {
   const post = posts.find((item) => item.id === editingPostId);

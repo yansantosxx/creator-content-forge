@@ -515,3 +515,6 @@ label { color: var(--ink); font-weight: 750; }
 .ai-settings{border:1px solid #e2e8f0;border-radius:14px;padding:12px 14px;margin:14px 0}
 .ai-settings summary{font-weight:700;cursor:pointer;min-height:32px}
 .ai-settings p{color:#64748b;font-size:.92rem}
+.ai-image{margin:14px 0 0}
+.ai-image img{width:100%;border-radius:14px;display:block}
+.ai-image figcaption{margin-top:8px;font-weight:700}
