@@ -98,14 +98,14 @@ npx serve .
 3. **Write in your order.** If you have the content but not the title, turn on content-first mode and write the content first. The title can come later.
 4. **Watch the status.** The post stays **Draft** while title or content is missing, and becomes **Ready** automatically when both are complete. You never set the status by hand.
 5. **Find posts fast.** Search by title or content, or filter the list by Draft or Ready.
-6. **Publish.** Open a Ready post, copy the complete text to the clipboard, and paste it into LinkedIn or Instagram.
+6. **Publish.** Ready posts stand out on the board. Copy the title or the content, preview the full post, and download its media, all from the card, no editor needed. Then paste into LinkedIn or Instagram.
 7. **Edit or delete anytime.** Open any post to change it, or delete posts you no longer need.
 
-Your posts are saved automatically in the browser as you work. Closing the tab does not lose them.
+Your posts are saved automatically as you work. Closing the tab does not lose them.
 
 ## Using it as a Muse space
 
-This project started as a personal Muse space for daily LinkedIn content. If you build content tools or Muse spaces, the patterns worth reusing are:
+Creator Content Forge is a Muse space for daily LinkedIn and Instagram content. Inside Muse it also generates titles, content, images, GIFs, video, and carousel slides, and marks posts Published when they go live. If you build content tools or Muse spaces, the patterns worth reusing are:
 
 - Platform folders with clear visual identity (LinkedIn blue, Instagram gradient)
 - Content-first drafting, because ideas rarely arrive with a title
@@ -121,24 +121,20 @@ Fork it, adapt the fields to your own workflow, and keep the interface simple en
 creator-content-forge/
 ├── index.html      # Page structure and editor dialog
 ├── styles.css      # Responsive design and platform accents
-├── app.js          # Post state, filters, editor, copy, and localStorage
+├── app.js          # Post state, filters, editor, copy, preview, and download
 ├── docs/
 │   ├── preview.svg # Repository preview image
 │   └── screenshots/ # Real screenshots of the original Muse space
 ├── README.md       # Project documentation
-└── .gitignore      # Local and generated files to keep out of Git
+└── .gitignore      # Generated files to keep out of Git
 ```
 
 ## How data is stored
 
-Posts and the content-first preference are stored in the current browser:
-
-- `creator-content-forge.posts.v1`
-- `creator-content-forge.preferences.v1`
-
-Clearing the browser's site data will remove the saved posts. Posts do not sync between browsers or devices.
-
-This project was created for Muse, where your posts stay safe.
+In Muse, your posts live in the space and stay safe. This public package
+saves posts automatically in the browser, so closing the tab does not lose
+them; clearing the browser's site data removes them, and they do not sync
+between browsers or devices.
 
 ## Roadmap ideas
 
@@ -147,9 +143,7 @@ This project was created for Muse, where your posts stay safe.
 - Hashtag groups and reusable opening lines
 - Image, carousel, and video previews
 - Duplicate post and move post between platforms
-- Optional cloud sync with user-owned storage
-- AI-assisted title and content suggestions
-- Published status and publication links
+- Publication links on Published posts
 - Accessibility and keyboard-shortcut improvements
 
 ## Current limitations
