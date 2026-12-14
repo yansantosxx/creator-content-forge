@@ -518,3 +518,4 @@ label { color: var(--ink); font-weight: 750; }
 .ai-image{margin:14px 0 0}
 .ai-image img{width:100%;border-radius:14px;display:block}
 .ai-image figcaption{margin-top:8px;font-weight:700}
+.ai-image video{width:100%;border-radius:14px;display:block}
