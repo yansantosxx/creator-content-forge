@@ -2,7 +2,6 @@
 
 const STORAGE_KEY = "creator-content-forge.posts.v1";
 const PREFERENCES_KEY = "creator-content-forge.preferences.v1";
-const AI_SETTINGS_KEY = "creator-content-forge.ai.v1";
 
 const platformCopy = {
   linkedin: {
@@ -68,22 +67,6 @@ const elements = {
   closePreviewButton: document.querySelector("#closePreviewButton"),
   previewCopyButton: document.querySelector("#previewCopyButton"),
   previewDownloadButton: document.querySelector("#previewDownloadButton"),
-  aiBaseUrlInput: document.querySelector("#aiBaseUrlInput"),
-  aiModelInput: document.querySelector("#aiModelInput"),
-  aiKeyInput: document.querySelector("#aiKeyInput"),
-  generateTitleButton: document.querySelector("#generateTitleButton"),
-  generateContentButton: document.querySelector("#generateContentButton"),
-  generateImageButton: document.querySelector("#generateImageButton"),
-  aiImageFigure: document.querySelector("#aiImageFigure"),
-  aiImage: document.querySelector("#aiImage"),
-  aiImageDownload: document.querySelector("#aiImageDownload"),
-  generateGifButton: document.querySelector("#generateGifButton"),
-  generateVideoButton: document.querySelector("#generateVideoButton"),
-  aiMediaFigure: document.querySelector("#aiMediaFigure"),
-  aiGif: document.querySelector("#aiGif"),
-  aiVideo: document.querySelector("#aiVideo"),
-  aiMediaDownload: document.querySelector("#aiMediaDownload"),
-  aiStatus: document.querySelector("#aiStatus"),
   toast: document.querySelector("#toast")
 };
 
@@ -125,222 +108,6 @@ function isValidPost(post) {
 
 function savePosts() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
-}
-
-function loadAiSettings() {
-  try {
-    const parsed = JSON.parse(localStorage.getItem(AI_SETTINGS_KEY) || "{}");
-    return {
-      baseUrl: typeof parsed.baseUrl === "string" ? parsed.baseUrl : "https://api.openai.com/v1",
-      model: typeof parsed.model === "string" ? parsed.model : "gpt-4o-mini",
-      apiKey: typeof parsed.apiKey === "string" ? parsed.apiKey : ""
-    };
-  } catch {
-    return { baseUrl: "https://api.openai.com/v1", model: "gpt-4o-mini", apiKey: "" };
-  }
-}
-
-function saveAiSettings() {
-  localStorage.setItem(AI_SETTINGS_KEY, JSON.stringify({
-    baseUrl: elements.aiBaseUrlInput.value.trim(),
-    model: elements.aiModelInput.value.trim(),
-    apiKey: elements.aiKeyInput.value.trim()
-  }));
-}
-
-async function generateWithAi(kind) {
-  saveAiSettings();
-  const { baseUrl, model, apiKey } = loadAiSettings();
-  if (!apiKey) {
-    elements.aiStatus.textContent = "Add your API key first. It stays in this browser.";
-    elements.aiKeyInput.focus();
-    return;
-  }
-  const platform = elements.platformInput.value === "instagram" ? "Instagram" : "LinkedIn";
-  const title = elements.titleInput.value.trim();
-  const content = elements.contentInput.value.trim();
-  const prompt = kind === "title"
-    ? `Suggest one clear ${platform} post title for this content. Reply with the title only.\n\n${content || title}`
-    : `Write a professional ${platform} post${title ? ` titled "${title}"` : ""}. Keep it concise, concrete, and ready to publish. Reply with the post text only.`;
-  elements.aiStatus.textContent = "Generating…";
-  try {
-    const response = await fetch(`${baseUrl.replace(/\/$/, "")}/chat/completions`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify({ model, messages: [{ role: "user", content: prompt }] })
-    });
-    if (!response.ok) throw new Error(`Provider returned ${response.status}`);
-    const data = await response.json();
-    const text = data.choices?.[0]?.message?.content?.trim();
-    if (!text) throw new Error("Provider returned no text");
-    if (kind === "title") elements.titleInput.value = text.replace(/^["']|["']$/g, "");
-    else elements.contentInput.value = text;
-    updateEditorStatus();
-    elements.aiStatus.textContent = "Done. Review it before saving.";
-  } catch (error) {
-    elements.aiStatus.textContent = `Generation failed: ${error.message}. Check the key, model, and that the provider allows browser requests.`;
-  }
-}
-
-async function generateImageWithAi() {
-  saveAiSettings();
-  const { baseUrl, apiKey } = loadAiSettings();
-  if (!apiKey) {
-    elements.aiStatus.textContent = "Add your API key first. It stays in this browser.";
-    elements.aiKeyInput.focus();
-    return;
-  }
-  const subject = elements.titleInput.value.trim() || elements.contentInput.value.trim();
-  if (!subject) {
-    elements.aiStatus.textContent = "Write a title or content first, so the image has a subject.";
-    return;
-  }
-  elements.aiStatus.textContent = "Generating image…";
-  try {
-    const response = await fetch(`${baseUrl.replace(/\/$/, "")}/images/generations`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify({
-        model: "gpt-image-1",
-        prompt: `Organic, natural-looking social media image for a professional post about: ${subject}. Real workspace, natural light, no text, no logos.`,
-        size: "1024x1024"
-      })
-    });
-    if (!response.ok) throw new Error(`Provider returned ${response.status}`);
-    const data = await response.json();
-    const item = data.data?.[0];
-    const src = item?.b64_json ? `data:image/png;base64,${item.b64_json}` : item?.url;
-    if (!src) throw new Error("Provider returned no image");
-    elements.aiImage.src = src;
-    elements.aiImageDownload.href = src;
-    elements.aiImageFigure.hidden = false;
-    elements.aiStatus.textContent = "Image ready. Download it and attach it to your post.";
-  } catch (error) {
-    elements.aiStatus.textContent = `Image generation failed: ${error.message}. Image generation needs an OpenAI key and a provider that allows browser requests.`;
-  }
-}
-
-function drawMediaFrame(ctx, width, height, title, body, phase) {
-  const gradient = ctx.createLinearGradient(0, 0, width, height);
-  gradient.addColorStop(0, "#0b1e3a"); gradient.addColorStop(1, "#0a66c2");
-  ctx.fillStyle = gradient; ctx.fillRect(0, 0, width, height);
-  ctx.fillStyle = "rgba(255,255,255,.12)";
-  ctx.beginPath(); ctx.arc(width * .85, height * .12, width * .28, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = "#ffffff"; ctx.font = `800 ${Math.round(width * .055)}px Inter, Arial, sans-serif`;
-  const words = (title || "Creator Content Forge").split(" ");
-  let line = "", y = height * .3;
-  for (const word of words) {
-    if ((line + " " + word).trim().length > 24) { ctx.fillText(line.trim(), width * .08, y); y += height * .09; line = word; }
-    else line += " " + word;
-  }
-  if (line.trim()) ctx.fillText(line.trim(), width * .08, y);
-  ctx.font = `${Math.round(width * .032)}px Inter, Arial, sans-serif`;
-  ctx.fillStyle = "#dbeafe";
-  ctx.fillText((body || "").slice(0, 72), width * .08, y + height * .12);
-  // Animated flow dots, content stays fixed
-  ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.setLineDash([8, 10]); ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(width * .08, height * .82); ctx.lineTo(width * .92, height * .82); ctx.stroke();
-  ctx.setLineDash([]);
-  for (let i = 0; i < 5; i++) {
-    const x = width * (.08 + ((phase + i / 5) % 1) * .84);
-    ctx.fillStyle = "#22c55e"; ctx.beginPath(); ctx.arc(x, height * .82, width * .014, 0, Math.PI * 2); ctx.fill();
-  }
-}
-
-async function planMediaWithAi(kind) {
-  saveAiSettings();
-  const { baseUrl, model, apiKey } = loadAiSettings();
-  if (!apiKey) {
-    elements.aiStatus.textContent = "Add your API key first. It stays in this browser.";
-    elements.aiKeyInput.focus();
-    return null;
-  }
-  const title = elements.titleInput.value.trim();
-  const body = elements.contentInput.value.trim();
-  if (!title && !body) { elements.aiStatus.textContent = "Write a title or content first."; return null; }
-  elements.aiStatus.textContent = `Planning ${kind} with your model…`;
-  const response = await fetch(`${baseUrl.replace(/\/$/, "")}/chat/completions`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-    body: JSON.stringify({
-      model,
-      messages: [{ role: "user", content: `Plan a short animated ${kind} for this social post. Reply with exactly two lines: a short headline, then a one-line subtitle.\n\nTitle: ${title}\nContent: ${body}` }]
-    })
-  });
-  if (!response.ok) throw new Error(`Provider returned ${response.status}`);
-  const data = await response.json();
-  const lines = (data.choices?.[0]?.message?.content || "").trim().split("\n").map((line) => line.trim()).filter(Boolean);
-  return { title: lines[0] || title, body: lines[1] || body };
-}
-
-async function generateGif() {
-  let plan;
-  try { plan = await planMediaWithAi("GIF"); } catch (error) {
-    elements.aiStatus.textContent = `GIF planning failed: ${error.message}`; return;
-  }
-  if (!plan) return;
-  const { title, body } = plan;
-  elements.aiStatus.textContent = "Generating GIF…";
-  try {
-    const { GIFEncoder, quantize, applyPalette } = await import("https://cdn.jsdelivr.net/npm/gifenc@1.0.3/dist/gifenc.esm.js");
-    const width = 720, height = 900, frames = 24;
-    const canvas = document.createElement("canvas"); canvas.width = width; canvas.height = height;
-    const ctx = canvas.getContext("2d");
-    const gif = GIFEncoder();
-    for (let i = 0; i < frames; i++) {
-      drawMediaFrame(ctx, width, height, title, body, i / frames);
-      const data = ctx.getImageData(0, 0, width, height).data;
-      const palette = quantize(data, 256);
-      gif.writeFrame(applyPalette(data, palette), width, height, { palette, delay: 80 });
-    }
-    gif.finish();
-    const blob = new Blob([gif.bytes()], { type: "image/gif" });
-    const url = URL.createObjectURL(blob);
-    elements.aiGif.src = url; elements.aiGif.hidden = false; elements.aiVideo.hidden = true;
-    elements.aiMediaDownload.href = url; elements.aiMediaDownload.download = "post.gif";
-    elements.aiMediaFigure.hidden = false;
-    elements.aiStatus.textContent = "GIF ready. Download it and attach it to your post.";
-  } catch (error) {
-    elements.aiStatus.textContent = `GIF generation failed: ${error.message}`;
-  }
-}
-
-async function generateVideo() {
-  let plan;
-  try { plan = await planMediaWithAi("video"); } catch (error) {
-    elements.aiStatus.textContent = `Video planning failed: ${error.message}`; return;
-  }
-  if (!plan) return;
-  const { title, body } = plan;
-  if (!window.MediaRecorder) { elements.aiStatus.textContent = "This browser cannot record video."; return; }
-  elements.aiStatus.textContent = "Generating video…";
-  const width = 720, height = 900;
-  const canvas = document.createElement("canvas"); canvas.width = width; canvas.height = height;
-  const ctx = canvas.getContext("2d");
-  const stream = canvas.captureStream(30);
-  const mime = MediaRecorder.isTypeSupported("video/mp4") ? "video/mp4" : "video/webm";
-  const recorder = new MediaRecorder(stream, { mimeType: mime });
-  const chunks = [];
-  recorder.ondataavailable = (event) => chunks.push(event.data);
-  const done = new Promise((resolve) => { recorder.onstop = resolve; });
-  recorder.start();
-  const start = performance.now();
-  await new Promise((resolve) => {
-    const tick = (now) => {
-      const phase = (now - start) / 4000;
-      drawMediaFrame(ctx, width, height, title, body, phase % 1);
-      if (phase < 1) requestAnimationFrame(tick); else resolve();
-    };
-    requestAnimationFrame(tick);
-  });
-  recorder.stop(); await done;
-  const ext = mime.includes("mp4") ? "mp4" : "webm";
-  const blob = new Blob(chunks, { type: mime });
-  const url = URL.createObjectURL(blob);
-  elements.aiVideo.src = url; elements.aiVideo.hidden = false; elements.aiGif.hidden = true;
-  elements.aiMediaDownload.href = url; elements.aiMediaDownload.download = `post.${ext}`;
-  elements.aiMediaFigure.hidden = false;
-  elements.aiStatus.textContent = `Video ready (${ext.toUpperCase()}). Download it and attach it to your post.`;
 }
 
 function savePreferences() {
@@ -649,17 +416,6 @@ elements.previewDownloadButton.addEventListener("click", () => {
   if (post) downloadPost(post);
 });
 
-const aiSettings = loadAiSettings();
-elements.aiBaseUrlInput.value = aiSettings.baseUrl;
-elements.aiModelInput.value = aiSettings.model;
-elements.aiKeyInput.value = aiSettings.apiKey;
-[elements.aiBaseUrlInput, elements.aiModelInput, elements.aiKeyInput].forEach((input) =>
-  input.addEventListener("change", saveAiSettings));
-elements.generateTitleButton.addEventListener("click", () => generateWithAi("title"));
-elements.generateContentButton.addEventListener("click", () => generateWithAi("content"));
-elements.generateImageButton.addEventListener("click", generateImageWithAi);
-elements.generateGifButton.addEventListener("click", generateGif);
-elements.generateVideoButton.addEventListener("click", generateVideo);
 
 elements.deletePostButton.addEventListener("click", () => {
   const post = posts.find((item) => item.id === editingPostId);

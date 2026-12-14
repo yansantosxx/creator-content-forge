@@ -136,31 +136,6 @@
           </label>
         </div>
 
-        <details class="ai-settings">
-          <summary>AI generation (bring your own key, optional)</summary>
-          <p>Off by default. Your key stays in this browser (localStorage) and is sent only to the provider endpoint below. Works with OpenAI-compatible APIs; the provider must allow browser (CORS) requests.</p>
-          <label class="field"><span>API base URL</span><input id="aiBaseUrlInput" type="url" placeholder="https://api.openai.com/v1" autocomplete="off"></label>
-          <label class="field"><span>Model</span><input id="aiModelInput" type="text" placeholder="gpt-4o-mini" autocomplete="off"></label>
-          <label class="field"><span>API key</span><input id="aiKeyInput" type="password" placeholder="sk-..." autocomplete="off"></label>
-          <div class="publish-row">
-            <button class="button button-ghost" id="generateTitleButton" type="button">Generate title</button>
-            <button class="button button-ghost" id="generateContentButton" type="button">Generate content</button>
-            <button class="button button-ghost" id="generateImageButton" type="button">Generate image</button>
-            <button class="button button-ghost" id="generateGifButton" type="button">Generate GIF</button>
-            <button class="button button-ghost" id="generateVideoButton" type="button">Generate video</button>
-          </div>
-          <small id="aiStatus" aria-live="polite"></small>
-          <figure class="ai-image" id="aiImageFigure" hidden>
-            <img id="aiImage" alt="AI-generated image for this post">
-            <figcaption><a id="aiImageDownload" href="#" download="post-image.png">Download image</a></figcaption>
-          </figure>
-          <figure class="ai-image" id="aiMediaFigure" hidden>
-            <img id="aiGif" alt="Generated animated GIF" hidden>
-            <video id="aiVideo" controls playsinline hidden></video>
-            <figcaption><a id="aiMediaDownload" href="#" download="post-media">Download media</a></figcaption>
-          </figure>
-        </details>
-
         <div class="editor-status" aria-live="polite">
           <span>Status</span>
           <strong class="status status-draft" id="statusPreview">Draft</strong>
