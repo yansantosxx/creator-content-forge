@@ -4,7 +4,7 @@
 
 Creator Content Forge is a clean, local-first workspace for planning LinkedIn and Instagram posts.
 
-It was born as a Muse space, built from real daily use: grouping post ideas by platform, drafting content before the title exists, tracking Draft versus Ready, and copying the final text when it is time to publish. This repository is the clean open-source version of that space, published for other developers to use, study, fork, and improve. It will be shared on LinkedIn and with the COD3RS community. The goal is a public repository the dev community can actually use.
+It was born as a Muse space, built from real daily use: grouping post ideas by platform, drafting content before the title exists, tracking Draft versus Ready, and copying the final text when it is time to publish. This repository is the clean open-source version of that space, published for other developers to use, study, fork, and improve. The goal is a public repository the dev community can actually use.
 
 It is a standalone starting version built with plain HTML, CSS, and JavaScript. It does not require an account, a backend, a build step, or any third-party dependencies. Posts are saved only in the browser through `localStorage`.
 
