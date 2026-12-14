@@ -1,0 +1,376 @@
+"use strict";
+
+const STORAGE_KEY = "creator-content-forge.posts.v1";
+const PREFERENCES_KEY = "creator-content-forge.preferences.v1";
+
+const platformCopy = {
+  linkedin: {
+    eyebrow: "LinkedIn folder",
+    title: "LinkedIn posts",
+    subtitle: "Professional ideas, drafts, and ready-to-publish posts.",
+    empty: "Start with a professional insight, a lesson learned, or a useful question for your network."
+  },
+  instagram: {
+    eyebrow: "Instagram folder",
+    title: "Instagram posts",
+    subtitle: "Captions, carousels, videos, and personal moments worth sharing.",
+    empty: "Start with the moment, the story, or the first line of your caption."
+  }
+};
+
+const typeLabels = {
+  text: "Text",
+  video: "Video",
+  carousel: "Carousel",
+  "personal-photo": "Personal photo"
+};
+
+const elements = {
+  folderList: document.querySelector("#folderList"),
+  linkedinCount: document.querySelector("#linkedinCount"),
+  instagramCount: document.querySelector("#instagramCount"),
+  platformEyebrow: document.querySelector("#platformEyebrow"),
+  pageTitle: document.querySelector("#pageTitle"),
+  pageSubtitle: document.querySelector("#pageSubtitle"),
+  draftCount: document.querySelector("#draftCount"),
+  readyCount: document.querySelector("#readyCount"),
+  searchInput: document.querySelector("#searchInput"),
+  statusFilter: document.querySelector("#statusFilter"),
+  postGrid: document.querySelector("#postGrid"),
+  emptyState: document.querySelector("#emptyState"),
+  emptyTitle: document.querySelector("#emptyTitle"),
+  emptyText: document.querySelector("#emptyText"),
+  newPostButton: document.querySelector("#newPostButton"),
+  emptyNewPostButton: document.querySelector("#emptyNewPostButton"),
+  editorBackdrop: document.querySelector("#editorBackdrop"),
+  editorEyebrow: document.querySelector("#editorEyebrow"),
+  editorTitle: document.querySelector("#editorTitle"),
+  closeEditorButton: document.querySelector("#closeEditorButton"),
+  cancelEditorButton: document.querySelector("#cancelEditorButton"),
+  deletePostButton: document.querySelector("#deletePostButton"),
+  postForm: document.querySelector("#postForm"),
+  platformInput: document.querySelector("#platformInput"),
+  typeInput: document.querySelector("#typeInput"),
+  contentFirstInput: document.querySelector("#contentFirstInput"),
+  fieldsContainer: document.querySelector("#fieldsContainer"),
+  titleField: document.querySelector("#titleField"),
+  contentField: document.querySelector("#contentField"),
+  titleInput: document.querySelector("#titleInput"),
+  contentInput: document.querySelector("#contentInput"),
+  statusPreview: document.querySelector("#statusPreview"),
+  wordCount: document.querySelector("#wordCount"),
+  toast: document.querySelector("#toast")
+};
+
+let posts = loadPosts();
+let preferences = loadPreferences();
+let activePlatform = "linkedin";
+let editingPostId = null;
+let toastTimer = null;
+
+function loadPosts() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    return Array.isArray(parsed) ? parsed.filter(isValidPost) : [];
+  } catch {
+    return [];
+  }
+}
+
+function loadPreferences() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(PREFERENCES_KEY) || "{}");
+    return { contentFirst: Boolean(parsed.contentFirst) };
+  } catch {
+    return { contentFirst: false };
+  }
+}
+
+function isValidPost(post) {
+  return Boolean(
+    post &&
+    typeof post.id === "string" &&
+    ["linkedin", "instagram"].includes(post.platform) &&
+    typeof post.title === "string" &&
+    typeof post.content === "string" &&
+    Object.hasOwn(typeLabels, post.type)
+  );
+}
+
+function savePosts() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+}
+
+function savePreferences() {
+  localStorage.setItem(PREFERENCES_KEY, JSON.stringify(preferences));
+}
+
+function getStatus(post) {
+  return post.title.trim() && post.content.trim() ? "ready" : "draft";
+}
+
+function createId() {
+  if (window.crypto && typeof window.crypto.randomUUID === "function") {
+    return window.crypto.randomUUID();
+  }
+  return `post-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+function formatDate(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Recently updated";
+  return `Updated ${new Intl.DateTimeFormat(undefined, {
+    day: "numeric",
+    month: "short",
+    year: "numeric"
+  }).format(date)}`;
+}
+
+function escapeHtml(value) {
+  return value.replace(/[&<>'"]/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    "'": "&#39;",
+    '"': "&quot;"
+  })[character]);
+}
+
+function getVisiblePosts() {
+  const query = elements.searchInput.value.trim().toLowerCase();
+  const status = elements.statusFilter.value;
+
+  return posts
+    .filter((post) => post.platform === activePlatform)
+    .filter((post) => status === "all" || getStatus(post) === status)
+    .filter((post) => {
+      if (!query) return true;
+      return `${post.title} ${post.content}`.toLowerCase().includes(query);
+    })
+    .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+}
+
+function render() {
+  const copy = platformCopy[activePlatform];
+  const platformPosts = posts.filter((post) => post.platform === activePlatform);
+  const visiblePosts = getVisiblePosts();
+  const hasFilters = Boolean(elements.searchInput.value.trim()) || elements.statusFilter.value !== "all";
+
+  elements.linkedinCount.textContent = posts.filter((post) => post.platform === "linkedin").length;
+  elements.instagramCount.textContent = posts.filter((post) => post.platform === "instagram").length;
+  elements.platformEyebrow.textContent = copy.eyebrow;
+  elements.pageTitle.textContent = copy.title;
+  elements.pageSubtitle.textContent = copy.subtitle;
+  elements.draftCount.textContent = platformPosts.filter((post) => getStatus(post) === "draft").length;
+  elements.readyCount.textContent = platformPosts.filter((post) => getStatus(post) === "ready").length;
+
+  document.querySelectorAll(".folder").forEach((folder) => {
+    const isActive = folder.dataset.platform === activePlatform;
+    folder.classList.toggle("is-active", isActive);
+    folder.setAttribute("aria-current", isActive ? "page" : "false");
+  });
+
+  elements.postGrid.innerHTML = visiblePosts.map((post) => {
+    const status = getStatus(post);
+    const title = post.title.trim() || "Untitled draft";
+    const content = post.content.trim() || "No content yet. Open this draft and keep writing.";
+
+    return `
+      <article class="post-card" data-platform="${post.platform}">
+        <div class="card-meta">
+          <span class="type-chip">${escapeHtml(typeLabels[post.type])}</span>
+          <span class="status status-${status}">${status === "ready" ? "Ready" : "Draft"}</span>
+        </div>
+        <h2>${escapeHtml(title)}</h2>
+        <p>${escapeHtml(content)}</p>
+        <div class="card-footer">
+          <span class="updated">${escapeHtml(formatDate(post.updatedAt))}</span>
+          <div class="card-actions">
+            <button type="button" data-action="edit" data-id="${escapeHtml(post.id)}">Edit</button>
+            <button type="button" data-action="copy" data-id="${escapeHtml(post.id)}">Copy text</button>
+            <button class="danger-link" type="button" data-action="delete" data-id="${escapeHtml(post.id)}">Delete</button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  elements.emptyState.hidden = visiblePosts.length > 0;
+  elements.postGrid.hidden = visiblePosts.length === 0;
+  elements.emptyTitle.textContent = hasFilters ? "No matching posts" : "No posts here yet";
+  elements.emptyText.textContent = hasFilters
+    ? "Try a different search or status filter."
+    : copy.empty;
+  elements.emptyNewPostButton.hidden = hasFilters;
+}
+
+function setFieldOrder() {
+  const contentFirst = elements.contentFirstInput.checked;
+  if (contentFirst) {
+    elements.fieldsContainer.append(elements.contentField, elements.titleField);
+  } else {
+    elements.fieldsContainer.append(elements.titleField, elements.contentField);
+  }
+}
+
+function updateEditorStatus() {
+  const title = elements.titleInput.value.trim();
+  const content = elements.contentInput.value.trim();
+  const status = title && content ? "ready" : "draft";
+  const words = content ? content.split(/\s+/).length : 0;
+
+  elements.statusPreview.textContent = status === "ready" ? "Ready" : "Draft";
+  elements.statusPreview.className = `status status-${status}`;
+  elements.wordCount.textContent = `${words} ${words === 1 ? "word" : "words"} · ${elements.contentInput.value.length} characters`;
+}
+
+function openEditor(post = null) {
+  editingPostId = post ? post.id : null;
+  elements.platformInput.value = post ? post.platform : activePlatform;
+  elements.typeInput.value = post ? post.type : "text";
+  elements.titleInput.value = post ? post.title : "";
+  elements.contentInput.value = post ? post.content : "";
+  elements.contentFirstInput.checked = preferences.contentFirst;
+  elements.deletePostButton.hidden = !post;
+  elements.editorTitle.textContent = post ? "Edit post" : "Create post";
+  updateEditorHeading();
+  setFieldOrder();
+  updateEditorStatus();
+  elements.editorBackdrop.hidden = false;
+  document.body.style.overflow = "hidden";
+
+  window.requestAnimationFrame(() => {
+    (elements.contentFirstInput.checked ? elements.contentInput : elements.titleInput).focus();
+  });
+}
+
+function updateEditorHeading() {
+  const platform = elements.platformInput.value === "instagram" ? "Instagram" : "LinkedIn";
+  elements.editorEyebrow.textContent = editingPostId ? `${platform} post` : `New ${platform} post`;
+}
+
+function closeEditor() {
+  elements.editorBackdrop.hidden = true;
+  document.body.style.overflow = "";
+  editingPostId = null;
+}
+
+function showToast(message) {
+  window.clearTimeout(toastTimer);
+  elements.toast.textContent = message;
+  elements.toast.hidden = false;
+  toastTimer = window.setTimeout(() => {
+    elements.toast.hidden = true;
+  }, 2600);
+}
+
+async function copyPost(post) {
+  const text = [post.title.trim(), post.content.trim()].filter(Boolean).join("\n\n");
+  if (!text) {
+    showToast("This draft has no text to copy yet.");
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast("Post text copied.");
+  } catch {
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.setAttribute("readonly", "");
+    textarea.style.position = "fixed";
+    textarea.style.opacity = "0";
+    document.body.append(textarea);
+    textarea.select();
+    const copied = document.execCommand("copy");
+    textarea.remove();
+    showToast(copied ? "Post text copied." : "Copy failed. Open the post and copy it manually.");
+  }
+}
+
+function deletePost(post) {
+  const label = post.title.trim() || "this untitled draft";
+  if (!window.confirm(`Delete “${label}”? This cannot be undone.`)) return false;
+
+  posts = posts.filter((item) => item.id !== post.id);
+  savePosts();
+  render();
+  showToast("Post deleted.");
+  return true;
+}
+
+elements.folderList.addEventListener("click", (event) => {
+  const folder = event.target.closest("[data-platform]");
+  if (!folder) return;
+  activePlatform = folder.dataset.platform;
+  render();
+});
+
+elements.searchInput.addEventListener("input", render);
+elements.statusFilter.addEventListener("change", render);
+elements.newPostButton.addEventListener("click", () => openEditor());
+elements.emptyNewPostButton.addEventListener("click", () => openEditor());
+elements.closeEditorButton.addEventListener("click", closeEditor);
+elements.cancelEditorButton.addEventListener("click", closeEditor);
+elements.platformInput.addEventListener("change", updateEditorHeading);
+elements.titleInput.addEventListener("input", updateEditorStatus);
+elements.contentInput.addEventListener("input", updateEditorStatus);
+
+elements.contentFirstInput.addEventListener("change", () => {
+  preferences.contentFirst = elements.contentFirstInput.checked;
+  savePreferences();
+  setFieldOrder();
+  (preferences.contentFirst ? elements.contentInput : elements.titleInput).focus();
+});
+
+elements.editorBackdrop.addEventListener("click", (event) => {
+  if (event.target === elements.editorBackdrop) closeEditor();
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !elements.editorBackdrop.hidden) closeEditor();
+});
+
+elements.postGrid.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-action]");
+  if (!button) return;
+  const post = posts.find((item) => item.id === button.dataset.id);
+  if (!post) return;
+
+  if (button.dataset.action === "edit") openEditor(post);
+  if (button.dataset.action === "copy") copyPost(post);
+  if (button.dataset.action === "delete") deletePost(post);
+});
+
+elements.deletePostButton.addEventListener("click", () => {
+  const post = posts.find((item) => item.id === editingPostId);
+  if (post && deletePost(post)) closeEditor();
+});
+
+elements.postForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  const now = new Date().toISOString();
+  const values = {
+    platform: elements.platformInput.value,
+    type: elements.typeInput.value,
+    title: elements.titleInput.value.trim(),
+    content: elements.contentInput.value.trim(),
+    updatedAt: now
+  };
+
+  if (editingPostId) {
+    posts = posts.map((post) => post.id === editingPostId ? { ...post, ...values } : post);
+    showToast("Post saved.");
+  } else {
+    posts.unshift({ id: createId(), createdAt: now, ...values });
+    showToast("Post created.");
+  }
+
+  activePlatform = values.platform;
+  savePosts();
+  closeEditor();
+  render();
+});
+
+render();

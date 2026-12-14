@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Creator Content Forge — a clean, local-first workspace for planning LinkedIn and Instagram posts.">
+  <title>Creator Content Forge</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Creator Content Forge home">
+        <span class="brand-mark" aria-hidden="true">CF</span>
+        <span>
+          <strong>Creator Content Forge</strong>
+          <small>Plan posts. Keep the idea. Publish with confidence.</small>
+        </span>
+      </a>
+      <button class="button button-primary" id="newPostButton" type="button">+ New post</button>
+    </header>
+
+    <main class="layout">
+      <aside class="sidebar" aria-label="Content folders">
+        <p class="eyebrow">Folders</p>
+        <nav class="folder-list" id="folderList">
+          <button class="folder is-active" type="button" data-platform="linkedin">
+            <span class="folder-dot folder-dot-linkedin" aria-hidden="true"></span>
+            <span>LinkedIn</span>
+            <strong id="linkedinCount">0</strong>
+          </button>
+          <button class="folder" type="button" data-platform="instagram">
+            <span class="folder-dot folder-dot-instagram" aria-hidden="true"></span>
+            <span>Instagram</span>
+            <strong id="instagramCount">0</strong>
+          </button>
+        </nav>
+
+        <section class="sidebar-card" aria-labelledby="statusHelpTitle">
+          <h2 id="statusHelpTitle">Automatic status</h2>
+          <p><span class="status status-draft">Draft</span> needs a title or content.</p>
+          <p><span class="status status-ready">Ready</span> has both title and content.</p>
+        </section>
+
+        <p class="privacy-note">Local-first: your posts stay in this browser through localStorage. Nothing is uploaded.</p>
+      </aside>
+
+      <section class="content" aria-labelledby="pageTitle">
+        <div class="content-heading">
+          <div>
+            <p class="eyebrow" id="platformEyebrow">LinkedIn folder</p>
+            <h1 id="pageTitle">LinkedIn posts</h1>
+            <p id="pageSubtitle">Professional ideas, drafts, and ready-to-publish posts.</p>
+          </div>
+          <div class="summary" aria-label="Post summary">
+            <span><strong id="draftCount">0</strong> drafts</span>
+            <span><strong id="readyCount">0</strong> ready</span>
+          </div>
+        </div>
+
+        <div class="toolbar" role="search">
+          <label class="search-field">
+            <span class="sr-only">Search posts</span>
+            <input id="searchInput" type="search" placeholder="Search title or content…" autocomplete="off">
+          </label>
+          <label class="select-field">
+            <span class="sr-only">Filter by status</span>
+            <select id="statusFilter">
+              <option value="all">All statuses</option>
+              <option value="draft">Draft</option>
+              <option value="ready">Ready</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="post-grid" id="postGrid" aria-live="polite"></div>
+
+        <section class="empty-state" id="emptyState" hidden>
+          <div class="empty-icon" aria-hidden="true">✦</div>
+          <h2 id="emptyTitle">No posts here yet</h2>
+          <p id="emptyText">Start with a title, or write the content first and find the title later.</p>
+          <button class="button button-primary" id="emptyNewPostButton" type="button">Create your first post</button>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <div class="editor-backdrop" id="editorBackdrop" hidden>
+    <section class="editor" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+      <header class="editor-header">
+        <div>
+          <p class="eyebrow" id="editorEyebrow">New LinkedIn post</p>
+          <h2 id="editorTitle">Create post</h2>
+        </div>
+        <button class="icon-button" id="closeEditorButton" type="button" aria-label="Close editor">×</button>
+      </header>
+
+      <form id="postForm">
+        <div class="editor-meta">
+          <label>
+            Platform
+            <select id="platformInput" name="platform">
+              <option value="linkedin">LinkedIn</option>
+              <option value="instagram">Instagram</option>
+            </select>
+          </label>
+          <label>
+            Content type
+            <select id="typeInput" name="type">
+              <option value="text">Text</option>
+              <option value="video">Video</option>
+              <option value="carousel">Carousel</option>
+              <option value="personal-photo">Personal photo</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="toggle-row">
+          <input id="contentFirstInput" type="checkbox">
+          <span>
+            <strong>I have the content, but not the title</strong>
+            <small>Show content first. You can add the title when it comes.</small>
+          </span>
+        </label>
+
+        <div id="fieldsContainer">
+          <label class="field" id="titleField">
+            <span>Title</span>
+            <input id="titleInput" name="title" type="text" placeholder="A clear, specific title" autocomplete="off">
+          </label>
+
+          <label class="field" id="contentField">
+            <span>Content</span>
+            <textarea id="contentInput" name="content" rows="11" placeholder="Write the post here. Start with the idea — polish comes next."></textarea>
+          </label>
+        </div>
+
+        <div class="editor-status" aria-live="polite">
+          <span>Status</span>
+          <strong class="status status-draft" id="statusPreview">Draft</strong>
+          <small id="wordCount">0 words · 0 characters</small>
+        </div>
+
+        <footer class="editor-actions">
+          <button class="button button-danger" id="deletePostButton" type="button" hidden>Delete</button>
+          <span class="action-spacer"></span>
+          <button class="button button-ghost" id="cancelEditorButton" type="button">Cancel</button>
+          <button class="button button-primary" type="submit">Save post</button>
+        </footer>
+      </form>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
