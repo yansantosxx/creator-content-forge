@@ -2,26 +2,25 @@
 
 ![Creator Content Forge preview](docs/preview.svg)
 
-## Muse-exclusive space
+## A Muse space
 
-Creator Content Forge was born as a Muse space, and the full experience —
-AI generation of titles, content, images, GIFs, video, and carousel slides —
-is exclusive to Muse. This public starter is only the planning core: folders,
-drafting, automatic Draft/Ready status, search, copy, preview, and download.
-It intentionally has no API-key fields and no local AI generation, so users
-never paste provider keys into a browser page.
+Creator Content Forge was created as a Muse space, from a daily content
+routine inside Muse. The full experience — AI generation of titles, content,
+images, GIFs, video, and carousel slides — lives in Muse. This public
+package shares the planning core: folders, drafting, automatic Draft/Ready
+status, search, copy, preview, and download.
 
-Creator Content Forge is a clean, local-first workspace for planning LinkedIn and Instagram posts.
+Creator Content Forge is a clean workspace for planning LinkedIn and Instagram posts.
 
 It was born as a Muse space, built from real daily use: grouping post ideas by platform, drafting content before the title exists, tracking Draft versus Ready, and copying the final text when it is time to publish. This repository is the clean open-source version of that space, published for other developers to use, study, fork, and improve. The goal is a public repository the dev community can actually use.
 
-It is a standalone starting version built with plain HTML, CSS, and JavaScript. It does not require an account, a backend, a build step, or any third-party dependencies. Posts are saved only in the browser through `localStorage`.
+It is built with plain HTML, CSS, and JavaScript, with no account, backend, build step, or third-party dependencies.
 
 > Built by Yan for Muse.
 
 ## Screenshots
 
-The original Muse space this starter was extracted from. The standalone starter covers folders, drafting, and automatic status. Generated media, video, carousel slides, and GIF posts are features of the Muse space, where media stays hidden on the board cards and appears in the publish preview.
+The Muse space this package comes from. This package covers folders, drafting, and automatic status. Generated media, video, carousel slides, and GIF posts are features of the Muse space, where media stays hidden on the board cards and appears in the publish preview.
 
 ![Desktop board](docs/screenshots/space-desktop.svg)
 
@@ -49,7 +48,7 @@ The original Muse space this starter was extracted from. The standalone starter 
 - Word and character counts while editing
 - Responsive, phone-friendly interface
 - LinkedIn blue and Instagram gradient accents
-- Local persistence with `localStorage`
+- Automatic saving as you work
 
 ## Install
 
@@ -137,9 +136,9 @@ Posts and the content-first preference are stored in the current browser:
 - `creator-content-forge.posts.v1`
 - `creator-content-forge.preferences.v1`
 
-Clearing the browser's site data will remove the saved posts. Because this starter version is local-first, posts do not sync between browsers or devices.
+Clearing the browser's site data will remove the saved posts. Posts do not sync between browsers or devices.
 
-This project was developed for use with Muse. Of course you can use it in the browser, but your local storage will be cleaned if you clear the cache. In Muse, your posts will be safe.
+This project was created for Muse, where your posts stay safe.
 
 ## Roadmap ideas
 
@@ -157,7 +156,7 @@ This project was developed for use with Muse. Of course you can use it in the br
 
 - No account system or cloud synchronization
 - No direct publishing to LinkedIn or Instagram
-- No media upload or media generation in this standalone starter yet. The original Muse space already supports generated media, video, carousel slides, and GIF posts
+- Media upload and generation live in the Muse space, which supports generated media, video, carousel slides, and GIF posts
 
 ## License
 
