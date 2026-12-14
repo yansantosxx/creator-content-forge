@@ -14,7 +14,6 @@ Creator Content Forge is a clean workspace for planning LinkedIn and Instagram p
 
 It was born as a Muse space, built from real daily use: grouping post ideas by platform, drafting content before the title exists, tracking Draft versus Ready, and copying the final text when it is time to publish. This repository is the clean open-source version of that space, published for other developers to use, study, fork, and improve. The goal is a public repository the dev community can actually use.
 
-It is built with plain HTML, CSS, and JavaScript, with no account, backend, build step, or third-party dependencies.
 
 > Built by Yan for Muse.
 
@@ -50,47 +49,6 @@ The Muse space this package comes from. This package covers folders, drafting, a
 - LinkedIn blue and Instagram gradient accents
 - Automatic saving as you work
 
-## Install
-
-### Option 1: Clone with Git
-
-```bash
-git clone https://github.com/yansantosxx/creator-content-forge.git
-cd creator-content-forge
-```
-
-### Option 2: Download the ZIP
-
-On GitHub, use **Code → Download ZIP**, then unzip the folder anywhere on your computer.
-
-No package installation is needed. There is no `npm install`, no build step, and no server requirement.
-
-## Run it
-
-### Simplest way
-
-Open `index.html` in a modern browser.
-
-### With a small static server (recommended)
-
-From the project folder:
-
-```bash
-python3 -m http.server 8000
-```
-
-Then open:
-
-```text
-http://localhost:8000
-```
-
-Or, if Node.js is available:
-
-```bash
-npx serve .
-```
-
 ## How to use
 
 1. **Pick a platform.** Use the LinkedIn or Instagram folder at the top. Every post lives in exactly one folder.
@@ -101,7 +59,7 @@ npx serve .
 6. **Publish.** Ready posts stand out on the board. Copy the title or the content, preview the full post, and download its media, all from the card, no editor needed. Then paste into LinkedIn or Instagram.
 7. **Edit or delete anytime.** Open any post to change it, or delete posts you no longer need.
 
-Your posts are saved automatically as you work. Closing the tab does not lose them.
+Your posts are saved automatically in the space as you work.
 
 ## Using it as a Muse space
 
@@ -129,13 +87,6 @@ creator-content-forge/
 └── .gitignore      # Generated files to keep out of Git
 ```
 
-## How data is stored
-
-In Muse, your posts live in the space and stay safe. This public package
-saves posts automatically in the browser, so closing the tab does not lose
-them; clearing the browser's site data removes them, and they do not sync
-between browsers or devices.
-
 ## Roadmap ideas
 
 - Export and import posts as JSON or Markdown
@@ -148,7 +99,6 @@ between browsers or devices.
 
 ## Current limitations
 
-- No account system or cloud synchronization
 - No direct publishing to LinkedIn or Instagram
 - Media upload and generation live in the Muse space, which supports generated media, video, carousel slides, and GIF posts
 
