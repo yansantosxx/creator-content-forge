@@ -12,7 +12,7 @@ It is a standalone starting version built with plain HTML, CSS, and JavaScript. 
 
 ## Screenshots
 
-The original Muse space this starter was extracted from. The standalone starter covers folders, drafting, and automatic status. Generated media, video, carousel slides, and GIF posts are features of the Muse space.
+The original Muse space this starter was extracted from. The standalone starter covers folders, drafting, and automatic status. Generated media, video, carousel slides, and GIF posts are features of the Muse space, where media stays hidden on the board cards and appears in the publish preview.
 
 ![Desktop board](docs/screenshots/space-desktop.svg)
 
