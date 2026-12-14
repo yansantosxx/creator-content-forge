@@ -137,7 +137,7 @@ This project was developed for use with Muse. Of course you can use it in the br
 
 - No account system or cloud synchronization
 - No direct publishing to LinkedIn or Instagram
-- No media upload or media generation yet
+- No media upload or media generation in this standalone starter yet. The original Muse space already supports generated media, video, carousel slides, and GIF posts
 - No license has been selected yet
 
 ## Credit
