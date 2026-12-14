@@ -1,6 +1,6 @@
 # Creator Content Forge
 
-![Creator Content Forge preview](docs/preview.png)
+![Creator Content Forge preview](docs/preview.svg)
 
 Creator Content Forge is a clean, local-first workspace for planning LinkedIn and Instagram posts.
 
@@ -105,7 +105,7 @@ creator-content-forge/
 ├── styles.css      # Responsive design and platform accents
 ├── app.js          # Post state, filters, editor, copy, and localStorage
 ├── docs/
-│   └── preview.png # Repository preview image
+│   └── preview.svg # Repository preview image
 ├── README.md       # Project documentation
 └── .gitignore      # Local and generated files to keep out of Git
 ```
