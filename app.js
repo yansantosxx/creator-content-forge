@@ -247,10 +247,39 @@ function drawMediaFrame(ctx, width, height, title, body, phase) {
   }
 }
 
-async function generateGif() {
+async function planMediaWithAi(kind) {
+  saveAiSettings();
+  const { baseUrl, model, apiKey } = loadAiSettings();
+  if (!apiKey) {
+    elements.aiStatus.textContent = "Add your API key first. It stays in this browser.";
+    elements.aiKeyInput.focus();
+    return null;
+  }
   const title = elements.titleInput.value.trim();
   const body = elements.contentInput.value.trim();
-  if (!title && !body) { elements.aiStatus.textContent = "Write a title or content first."; return; }
+  if (!title && !body) { elements.aiStatus.textContent = "Write a title or content first."; return null; }
+  elements.aiStatus.textContent = `Planning ${kind} with your model…`;
+  const response = await fetch(`${baseUrl.replace(/\/$/, "")}/chat/completions`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+    body: JSON.stringify({
+      model,
+      messages: [{ role: "user", content: `Plan a short animated ${kind} for this social post. Reply with exactly two lines: a short headline, then a one-line subtitle.\n\nTitle: ${title}\nContent: ${body}` }]
+    })
+  });
+  if (!response.ok) throw new Error(`Provider returned ${response.status}`);
+  const data = await response.json();
+  const lines = (data.choices?.[0]?.message?.content || "").trim().split("\n").map((line) => line.trim()).filter(Boolean);
+  return { title: lines[0] || title, body: lines[1] || body };
+}
+
+async function generateGif() {
+  let plan;
+  try { plan = await planMediaWithAi("GIF"); } catch (error) {
+    elements.aiStatus.textContent = `GIF planning failed: ${error.message}`; return;
+  }
+  if (!plan) return;
+  const { title, body } = plan;
   elements.aiStatus.textContent = "Generating GIF…";
   try {
     const { GIFEncoder, quantize, applyPalette } = await import("https://cdn.jsdelivr.net/npm/gifenc@1.0.3/dist/gifenc.esm.js");
@@ -277,9 +306,12 @@ async function generateGif() {
 }
 
 async function generateVideo() {
-  const title = elements.titleInput.value.trim();
-  const body = elements.contentInput.value.trim();
-  if (!title && !body) { elements.aiStatus.textContent = "Write a title or content first."; return; }
+  let plan;
+  try { plan = await planMediaWithAi("video"); } catch (error) {
+    elements.aiStatus.textContent = `Video planning failed: ${error.message}`; return;
+  }
+  if (!plan) return;
+  const { title, body } = plan;
   if (!window.MediaRecorder) { elements.aiStatus.textContent = "This browser cannot record video."; return; }
   elements.aiStatus.textContent = "Generating video…";
   const width = 720, height = 900;
