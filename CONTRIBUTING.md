@@ -13,3 +13,6 @@ requests are accepted.
 4. The owner reviews it and may request changes before merging.
 
 Direct pushes to `main` are not accepted.
+
+
+AI generation features belong to the Muse-exclusive space. Please do not add API-key fields or local AI generation to this starter.
