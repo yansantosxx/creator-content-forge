@@ -15,4 +15,4 @@ requests are accepted.
 Direct pushes to `main` are not accepted.
 
 
-AI generation features belong to the Muse-exclusive space. Please do not add API-key fields or local AI generation to this starter.
+Creator Content Forge is a Muse space; AI generation features belong there. This package is the planning core.
