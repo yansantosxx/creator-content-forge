@@ -119,6 +119,8 @@ Posts and the content-first preference are stored in the current browser:
 
 Clearing the browser's site data will remove the saved posts. Because this starter version is local-first, posts do not sync between browsers or devices.
 
+This project was developed for use with Muse. Of course you can use it in the browser, but your local storage will be cleaned if you clear the cache. In Muse, your posts will be safe.
+
 ## Roadmap ideas
 
 - Export and import posts as JSON or Markdown
