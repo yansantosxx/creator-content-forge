@@ -10,6 +10,16 @@ It is a standalone starting version built with plain HTML, CSS, and JavaScript. 
 
 > Built by Yan for Muse.
 
+## Screenshots
+
+The original Muse space this starter was extracted from. The standalone starter covers folders, drafting, and automatic status. Generated media, video, carousel slides, and GIF posts are features of the Muse space.
+
+![Desktop board](docs/screenshots/space-desktop.svg)
+
+![Ready GIF post](docs/screenshots/space-post.svg)
+
+![Mobile board](docs/screenshots/space-mobile.svg)
+
 ## Features
 
 - Separate folders for **LinkedIn** and **Instagram**
@@ -105,7 +115,8 @@ creator-content-forge/
 ├── styles.css      # Responsive design and platform accents
 ├── app.js          # Post state, filters, editor, copy, and localStorage
 ├── docs/
-│   └── preview.svg # Repository preview image
+│   ├── preview.svg # Repository preview image
+│   └── screenshots/ # Real screenshots of the original Muse space
 ├── README.md       # Project documentation
 └── .gitignore      # Local and generated files to keep out of Git
 ```
