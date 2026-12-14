@@ -502,3 +502,12 @@ label { color: var(--ink); font-weight: 750; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
 }
+
+/* Publish UX */
+.ready-banner{width:100%;text-align:left;background:#e7f6ec;color:#146c2e;border:1px solid #bfe6cc;border-radius:14px;padding:14px 16px;font:inherit;font-weight:700;cursor:pointer;margin-bottom:16px;min-height:48px}
+.post-card.is-ready{outline:2px solid #2e9e57;outline-offset:-2px}
+.publish-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.publish-row .button{flex:1 1 30%;min-height:48px}
+.preview-body{white-space:pre-wrap;line-height:1.6;max-height:55vh;overflow:auto}
+.preview-actions{display:flex;gap:8px;flex-wrap:wrap;position:sticky;bottom:0;background:inherit;padding-top:12px}
+.preview-actions .button{flex:1 1 40%;min-height:48px}

@@ -59,6 +59,14 @@ const elements = {
   contentInput: document.querySelector("#contentInput"),
   statusPreview: document.querySelector("#statusPreview"),
   wordCount: document.querySelector("#wordCount"),
+  readyBanner: document.querySelector("#readyBanner"),
+  previewBackdrop: document.querySelector("#previewBackdrop"),
+  previewEyebrow: document.querySelector("#previewEyebrow"),
+  previewTitle: document.querySelector("#previewTitle"),
+  previewBody: document.querySelector("#previewBody"),
+  closePreviewButton: document.querySelector("#closePreviewButton"),
+  previewCopyButton: document.querySelector("#previewCopyButton"),
+  previewDownloadButton: document.querySelector("#previewDownloadButton"),
   toast: document.querySelector("#toast")
 };
 
@@ -67,6 +75,7 @@ let preferences = loadPreferences();
 let activePlatform = "linkedin";
 let editingPostId = null;
 let toastTimer = null;
+let previewPostId = null;
 
 function loadPosts() {
   try {
@@ -170,24 +179,34 @@ function render() {
     folder.setAttribute("aria-current", isActive ? "page" : "false");
   });
 
+  const readyTotal = platformPosts.filter((post) => getStatus(post) === "ready").length;
+  elements.readyBanner.hidden = readyTotal === 0;
+  elements.readyBanner.textContent = readyTotal === 1
+    ? "✓ 1 post ready to publish — tap to show it"
+    : `✓ ${readyTotal} posts ready to publish — tap to show them`;
+
   elements.postGrid.innerHTML = visiblePosts.map((post) => {
     const status = getStatus(post);
     const title = post.title.trim() || "Untitled draft";
     const content = post.content.trim() || "No content yet. Open this draft and keep writing.";
 
     return `
-      <article class="post-card" data-platform="${post.platform}">
+      <article class="post-card${status === "ready" ? " is-ready" : ""}" data-platform="${post.platform}">
         <div class="card-meta">
           <span class="type-chip">${escapeHtml(typeLabels[post.type])}</span>
-          <span class="status status-${status}">${status === "ready" ? "Ready" : "Draft"}</span>
+          <span class="status status-${status}">${status === "ready" ? "✓ Ready to publish" : "Draft"}</span>
         </div>
         <h2>${escapeHtml(title)}</h2>
         <p>${escapeHtml(content)}</p>
+        <div class="publish-row">
+          <button class="button button-primary" type="button" data-action="copy" data-id="${escapeHtml(post.id)}">Copy text</button>
+          <button class="button button-ghost" type="button" data-action="preview" data-id="${escapeHtml(post.id)}">Preview</button>
+          <button class="button button-ghost" type="button" data-action="download" data-id="${escapeHtml(post.id)}">Download .txt</button>
+        </div>
         <div class="card-footer">
           <span class="updated">${escapeHtml(formatDate(post.updatedAt))}</span>
           <div class="card-actions">
             <button type="button" data-action="edit" data-id="${escapeHtml(post.id)}">Edit</button>
-            <button type="button" data-action="copy" data-id="${escapeHtml(post.id)}">Copy text</button>
             <button class="danger-link" type="button" data-action="delete" data-id="${escapeHtml(post.id)}">Delete</button>
           </div>
         </div>
@@ -264,8 +283,43 @@ function showToast(message) {
   }, 2600);
 }
 
+function publishText(post) {
+  const title = post.title.trim();
+  const content = post.content.trim();
+  if (!title) return content;
+  if (!content || content.toLowerCase().startsWith(title.toLowerCase())) return content || title;
+  return `${title}\n\n${content}`;
+}
+
+function downloadPost(post) {
+  const text = publishText(post);
+  if (!text) { showToast("This draft has no text to download yet."); return; }
+  const slug = (post.title.trim() || "post").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "post";
+  const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url; link.download = `${slug}.txt`;
+  document.body.append(link); link.click(); link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast("Post text downloaded.");
+}
+
+function openPreview(post) {
+  previewPostId = post.id;
+  elements.previewEyebrow.textContent = getStatus(post) === "ready" ? "✓ Ready to publish" : "Draft preview";
+  elements.previewTitle.textContent = post.title.trim() || "Untitled draft";
+  elements.previewBody.textContent = post.content.trim() || "No content yet.";
+  elements.previewBackdrop.hidden = false;
+  document.body.style.overflow = "hidden";
+}
+
+function closePreview() {
+  elements.previewBackdrop.hidden = true;
+  document.body.style.overflow = "";
+  previewPostId = null;
+}
+
 async function copyPost(post) {
-  const text = [post.title.trim(), post.content.trim()].filter(Boolean).join("\n\n");
+  const text = publishText(post);
   if (!text) {
     showToast("This draft has no text to copy yet.");
     return;
@@ -273,7 +327,7 @@ async function copyPost(post) {
 
   try {
     await navigator.clipboard.writeText(text);
-    showToast("Post text copied.");
+    showToast("Copied — the full post text is ready to paste.");
   } catch {
     const textarea = document.createElement("textarea");
     textarea.value = text;
@@ -329,6 +383,7 @@ elements.editorBackdrop.addEventListener("click", (event) => {
 
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && !elements.editorBackdrop.hidden) closeEditor();
+  if (event.key === "Escape" && !elements.previewBackdrop.hidden) closePreview();
 });
 
 elements.postGrid.addEventListener("click", (event) => {
@@ -339,7 +394,26 @@ elements.postGrid.addEventListener("click", (event) => {
 
   if (button.dataset.action === "edit") openEditor(post);
   if (button.dataset.action === "copy") copyPost(post);
+  if (button.dataset.action === "preview") openPreview(post);
+  if (button.dataset.action === "download") downloadPost(post);
   if (button.dataset.action === "delete") deletePost(post);
+});
+
+elements.readyBanner.addEventListener("click", () => {
+  elements.statusFilter.value = "ready";
+  render();
+});
+elements.closePreviewButton.addEventListener("click", closePreview);
+elements.previewBackdrop.addEventListener("click", (event) => {
+  if (event.target === elements.previewBackdrop) closePreview();
+});
+elements.previewCopyButton.addEventListener("click", () => {
+  const post = posts.find((item) => item.id === previewPostId);
+  if (post) copyPost(post);
+});
+elements.previewDownloadButton.addEventListener("click", () => {
+  const post = posts.find((item) => item.id === previewPostId);
+  if (post) downloadPost(post);
 });
 
 elements.deletePostButton.addEventListener("click", () => {

@@ -73,6 +73,7 @@
           </label>
         </div>
 
+        <button class="ready-banner" id="readyBanner" type="button" hidden></button>
         <div class="post-grid" id="postGrid" aria-live="polite"></div>
 
         <section class="empty-state" id="emptyState" hidden>
@@ -148,6 +149,20 @@
           <button class="button button-primary" type="submit">Save post</button>
         </footer>
       </form>
+    </section>
+  </div>
+
+  <div class="editor-backdrop" id="previewBackdrop" hidden>
+    <section class="editor preview-sheet" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+      <header class="editor-header">
+        <div><p class="eyebrow" id="previewEyebrow">Publish preview</p><h2 id="previewTitle"></h2></div>
+        <button class="icon-button" id="closePreviewButton" type="button" aria-label="Close preview">×</button>
+      </header>
+      <p class="preview-body" id="previewBody"></p>
+      <footer class="preview-actions">
+        <button class="button button-primary" id="previewCopyButton" type="button">Copy text</button>
+        <button class="button button-ghost" id="previewDownloadButton" type="button">Download text (.txt)</button>
+      </footer>
     </section>
   </div>
 
